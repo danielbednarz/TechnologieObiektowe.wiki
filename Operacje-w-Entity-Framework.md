@@ -1,4 +1,3 @@
-# Operacje w Entity Framwork
 ### Dodawanie danych
 * **Add()** - metoda dodająca pojedynczy rekord do kontekstu bazy danych.
 * **AddRange()** - metoda dodająca listę obiektów do kontekstu bazy danych.
