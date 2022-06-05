@@ -19,8 +19,8 @@ Etap testów podzielono na kilka części:
 
 ### Przykładowe zapytania wykorzystane podczas testów
 
-**SELECT**
-Zapytanie SELECT zwracające liczbę wszystkie tabletki dla recept starszych niż 2015, gdzie koszt wizyty był większy niż 300zł oraz pacjent był kobietą.
+**SELECT**<br />
+1. Zapytanie SELECT zwracające liczbę wszystkie tabletki dla recept starszych niż 2015, gdzie koszt wizyty był większy niż 300zł oraz pacjent był kobietą.
 
 ```sql
 SELECT medicament.[Name], medicament.[Type], medicament.[Company], COUNT(*) medicamentCount
@@ -39,8 +39,12 @@ WHERE recipe.[IssueDate] < '2015-01-01'
 	AND patient.[Gender] = 0
 GROUP BY medicament.[Name], medicament.[Type], medicament.[Company]
 ```
+Rezultat:
 
-Zapytanie SELECT zwracający łączny koszt wizyt dla każdego działu posortowany malejąco, gdzie długość diagnozy jest większa niż 10 znaków.
+![image](https://user-images.githubusercontent.com/93934871/172066417-e13844d8-c7ea-42e8-89b6-81fc73a1cf12.png)
+
+
+2. Zapytanie SELECT zwracający łączny koszt wizyt dla każdego działu posortowany malejąco, gdzie długość diagnozy jest większa niż 10 znaków.
 
 ```sql
 SELECT department.[Name], SUM(visit.Cost) as VisitTotalCost
@@ -54,7 +58,11 @@ GROUP BY department.[Name]
 ORDER BY VisitTotalCost DESC
 ```
 
-Zapytanie SELECT zwracające firmy wraz z liczbą leków przepisanych, posortowanych malejąco.
+Rezultat:
+
+![image](https://user-images.githubusercontent.com/93934871/172066429-94d2efa3-f496-4028-8bae-ccf03c7b61f0.png)
+
+3. Zapytanie SELECT zwracające firmy wraz z liczbą leków przepisanych, posortowanych malejąco.
 
 ```sql
 SELECT medicament.[Company], medicament.[Name], COUNT(*) as PrescribedMedicamentsCount
@@ -67,7 +75,12 @@ GROUP BY medicament.[Company], medicament.[Name]
 ORDER BY PrescribedMedicamentsCount DESC
 ```
 
-Zapytanie SELECT zwracające pacjenta, który ma przepisane największą liczbę leków.
+Rezultat (pierwsze 10 wierszy):
+
+![image](https://user-images.githubusercontent.com/93934871/172066469-a6d9f556-19d2-47ee-929b-00beec3a4f97.png)
+
+
+4. Zapytanie SELECT zwracające pacjenta, który ma przepisane największą liczbę leków.
 
 ```sql
 SELECT TOP 1 patient.[Id], patient.[Name], patient.[Surname], COUNT(recipe.[Id]) as NumberOfVisits
@@ -79,3 +92,70 @@ ON recipe.[VisitId] = visit.[Id]
 GROUP BY patient.[Id], patient.[Name], patient.[Surname]
 ORDER BY NumberOfVisits DESC
 ```
+
+Rezultaty:
+
+![image](https://user-images.githubusercontent.com/93934871/172066791-8b0674c0-ee71-487b-9461-100d9822dd40.png)
+
+
+### Realizacja w Entity Framework
+
+1. Realizacja w LINQ:
+```csharp
+var query = context.MedicamentRecipes.Include(x => x.Medicament)
+                .Include(x => x.Recipe)
+                    .ThenInclude(y => y.Visit)
+                    .ThenInclude(z => z.Patient)
+                .Where(x =>
+                    x.Recipe.IssueDate < new DateTime(2015, 1, 1)
+                    && x.Medicament.Type == "tabletki"
+                    && x.Recipe.Visit.Cost > 300
+                    && x.Recipe.Visit.Patient.Gender == 0)
+                .GroupBy(x => new { x.Medicament.Name, Type = x.Medicament.Type, Company = x.Medicament.Company })
+                .Select(g => new
+                {
+                    Name = g.Key,
+                    Company = g.Key.Company,
+                    Type = g.Key.Type,
+                    MedicamentCount = g.Count()
+                }).ToList();
+```
+Wygenerowane zapytanie:
+
+![image](https://user-images.githubusercontent.com/93934871/172066108-ce628e4c-65de-417f-9db3-c9c07c6298c3.png)
+
+
+2. Realizacja w LINQ:
+```csharp
+var query = context.Visits.Include(x => x.Doctor)
+                .ThenInclude(y => y.Department)
+                .Where(x => x.Diagnosis.Length > 10)
+                .GroupBy(x => new { x.Doctor.Department.Name })
+                .Select(g => new
+                {
+                    Name = g.Key,
+                    VisitTotalCost = g.Sum(x => x.Cost)
+                }).OrderByDescending(x => x.VisitTotalCost).ToList();
+```
+
+Wygenerowane zapytanie:
+
+![image](https://user-images.githubusercontent.com/93934871/172066203-d666bfd8-8dee-4282-8e23-530412cc3115.png)
+
+3. Realizacja w LINQ:
+```csharp
+var query = context.MedicamentRecipes.Include(x => x.Medicament)
+                .Include(x => x.Recipe)
+                    .ThenInclude(y => y.Visit)
+                .GroupBy(x => new { Company = x.Medicament.Company, Name = x.Medicament.Name })
+                .Select(g => new
+                {
+                    Company = g.Key.Company,
+                    Name = g.Key.Name,
+                    PrescribedMedicamentsCount = g.Count()
+                }).OrderByDescending(x => x.PrescribedMedicamentsCount).ToList();
+```
+
+Wygenerowane zapytanie:
+
+![image](https://user-images.githubusercontent.com/93934871/172066227-48caca48-2b68-47d0-b539-34d6cfb47a8d.png)
