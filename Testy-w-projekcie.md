@@ -40,7 +40,7 @@ WHERE recipe.[IssueDate] < '2015-01-01'
 GROUP BY medicament.[Name], medicament.[Type], medicament.[Company]
 ```
 
-Zapytanie SELECT zwracający łączny koszt wizyt dla każdego działu posortowany malejąco, gdzie długość diagnozy jest większa niż 10 znaków.### # 
+Zapytanie SELECT zwracający łączny koszt wizyt dla każdego działu posortowany malejąco, gdzie długość diagnozy jest większa niż 10 znaków.
 
 Zapytanie SELECT zwracające firmy wraz z liczbą leków przepisanych, posortowanych malejąco.
 
