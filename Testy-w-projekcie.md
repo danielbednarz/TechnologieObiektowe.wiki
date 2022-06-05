@@ -16,3 +16,32 @@ Etap testów podzielono na kilka części:
     * Table-per-Hierarchy (TPH),
     * Table-per-Concrete-Type (TPC),
     * Table-per-Type (TPT).
+
+### Przykładowe zapytania wykorzystane podczas testów
+
+**SELECT**
+Zapytanie SELECT zwracające liczbę wszystkie tabletki dla recept starszych niż 2015, gdzie koszt wizyty był większy niż 300zł oraz pacjent był kobietą.
+
+```sql
+SELECT medicament.[Name], medicament.[Type], medicament.[Company], COUNT(*) medicamentCount
+FROM Medicaments medicament
+JOIN MedicamentRecipes medicamentRecipe
+ON medicament.[Id] = medicamentRecipe.[MedicamentId]
+JOIN Recipes recipe
+ON recipe.[Id] = medicamentRecipe.[RecipeId]
+JOIN Visits visit
+ON visit.[Id] = recipe.[VisitId]
+JOIN Patients patient
+ON patient.[Id] = visit.[PatientId]
+WHERE recipe.[IssueDate] < '2015-01-01'
+	AND medicament.[Type] = 'tabletki'
+	AND visit.[Cost] > 300
+	AND patient.[Gender] = 0
+GROUP BY medicament.[Name], medicament.[Type], medicament.[Company]
+```
+
+Zapytanie SELECT zwracający łączny koszt wizyt dla każdego działu posortowany malejąco, gdzie długość diagnozy jest większa niż 10 znaków.### # 
+
+Zapytanie SELECT zwracające firmy wraz z liczbą leków przepisanych, posortowanych malejąco.
+
+Zapytanie SELECT zwracające pacjenta, który ma przepisane największą liczbę leków.
