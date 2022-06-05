@@ -56,4 +56,7 @@ ORDER BY VisitTotalCost DESC
 
 Zapytanie SELECT zwracające firmy wraz z liczbą leków przepisanych, posortowanych malejąco.
 
+```sql
+```
+
 Zapytanie SELECT zwracające pacjenta, który ma przepisane największą liczbę leków.
