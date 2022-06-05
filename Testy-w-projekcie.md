@@ -42,6 +42,18 @@ GROUP BY medicament.[Name], medicament.[Type], medicament.[Company]
 
 Zapytanie SELECT zwracający łączny koszt wizyt dla każdego działu posortowany malejąco, gdzie długość diagnozy jest większa niż 10 znaków.
 
+```sql
+SELECT department.[Name], SUM(visit.Cost) as VisitTotalCost
+FROM Employees employee
+JOIN Visits visit
+ON visit.[DoctorId] = employee.[Id]
+JOIN Departments department
+ON department.[Id] = employee.[DepartmentId]
+WHERE LEN(visit.Diagnosis) > 10
+GROUP BY department.[Name]
+ORDER BY VisitTotalCost DESC
+```
+
 Zapytanie SELECT zwracające firmy wraz z liczbą leków przepisanych, posortowanych malejąco.
 
 Zapytanie SELECT zwracające pacjenta, który ma przepisane największą liczbę leków.
