@@ -182,3 +182,134 @@ Wygenerowane zapytanie:
 
 ![image](https://user-images.githubusercontent.com/93934871/172066916-2b95021c-5d21-49a3-baf1-23abafe06507.png)
 
+
+### Realizacja w NHibernate
+
+1. 
+Realizacja w LINQ:
+```csharp
+var list = context.RecipeMedicaments
+    .Fetch(x => x.Medicament)
+    .Fetch(x => x.Recipe)
+        .ThenFetch(y => y.Visit)
+            .ThenFetch(z => z.Patient)
+    .Where(x =>
+        x.Recipe.IssueDate < new DateTime(2015, 1, 1) &&
+        x.Medicament.Type == "tabletki" &&
+        x.Recipe.Visit.Cost > 300 &&
+        x.Recipe.Visit.Patient.Gender == 0)
+    .GroupBy(x => new { Name = x.Medicament.Name, Type = x.Medicament.Type, Company = x.Medicament.Company })
+    .Select(x => new
+    {
+        Name = x.Key.Name,
+        Type = x.Key.Type,
+        Company = x.Key.Company,
+        MedicamentCount = x.Count()
+    })
+    .ToList();
+```
+
+Wygenerowane zapytanie:
+```sql
+select medicament2_.Name as col_0_0_, medicament2_.Type as col_1_0_, medicament2_.Company as col_2_0_, (count(*)) as col_3_0_ 
+from RecipeMedicaments recipemedi0_ 
+inner join Recipes recipe1_ on recipemedi0_.RecipeId=recipe1_.Id 
+inner join Visits visit3_ on recipe1_.VisitId=visit3_.Id 
+inner join Patients patient4_ on visit3_.PatientId=patient4_.Id 
+inner join Medicaments medicament2_ on recipemedi0_.MedicamentId=medicament2_.Id 
+where recipe1_.IssueDate<@p0 and medicament2_.Type=@p1 and visit3_.Cost>@p2 and patient4_.Gender=@p3 
+group by medicament2_.Name , medicament2_.Type , medicament2_.Company;
+@p0 = 2015-01-01T00:00:00.0000000 [Type: DateTime2 (8:0:0)], 
+@p1 = 'tabletki' [Type: String (4000:0:0)], 
+@p2 = 300 [Type: Double (0:0:0)], 
+@p3 = 0 [Type: Int32 (0:0:0)]
+```
+
+2.
+Realizacja w LINQ:
+``` csharp
+var list = context.Visits
+    .Fetch(x => x.Doctor)
+        .ThenFetch(y => y.Department)
+    .Where(x => x.Diagnosis.Length > 10)
+    .GroupBy(x => new { DepartmentName = x.Doctor.Department.Name })
+    .Select(x => new
+    {
+        DepartmentName = x.Key.DepartmentName,
+        TotalCost = x.Sum(y => y.Cost)
+    })
+    .OrderByDescending(x => x.TotalCost)
+    .ToList();
+```
+
+Wygenerowane zapytanie:
+```sql
+select department2_.Name as col_0_0_, (sum(visit0_.Cost)) as col_1_0_ 
+from Visits visit0_ 
+left outer join Doctors doctor1_ on visit0_.DoctorId=doctor1_.Id 
+left outer join Employees doctor1_1_ on doctor1_.Id=doctor1_1_.Id 
+left outer join Departments department2_ on doctor1_1_.DepartmentId=department2_.Id 
+where len(visit0_.Diagnosis)>@p0 
+group by department2_.Name 
+order by (sum(visit0_.Cost)) desc;
+@p0 = 10 [Type: Int32 (0:0:0)]
+```
+
+3.
+Realizacja w LINQ:
+```csharp
+var list = context.RecipeMedicaments
+    .Fetch(x => x.Medicament)
+    .Fetch(x => x.Recipe)
+        .ThenFetch(y => y.Visit)
+    .GroupBy(x => new { Company = x.Medicament.Company, Name = x.Medicament.Name })
+    .Select(g => new
+    {
+        Company = g.Key.Company,
+        Name = g.Key.Name,
+        PrescribedMedicamentsCount = g.Count()
+    })
+    .OrderByDescending(x => x.PrescribedMedicamentsCount)
+    .ToList();
+```
+
+Wygenerowane zapytanie:
+```sql
+select medicament1_.Company as col_0_0_, medicament1_.Name as col_1_0_, (count(*)) as col_2_0_ 
+from RecipeMedicaments recipemedi0_ 
+left outer join Medicaments medicament1_ on recipemedi0_.MedicamentId=medicament1_.Id 
+group by medicament1_.Company , medicament1_.Name 
+order by (count(*)) desc
+```
+
+4.
+Realizacja w LINQ:
+```csharp
+var patient = context.RecipeMedicaments
+    .Fetch(x => x.Recipe)
+        .ThenFetch(y => y.Visit)
+            .ThenFetch(z => z.Patient)
+    .GroupBy(x => new { PatientId = x.Recipe.Visit.Patient.Id, PatientName = x.Recipe.Visit.Patient.Name, PatientSurname = x.Recipe.Visit.Patient.Surname })
+    .Select(x => new
+    {
+        PatientId = x.Key.PatientId,
+        PatientName = x.Key.PatientName,
+        PatientSurname = x.Key.PatientSurname,
+        MedicamentsCount = x.Count()
+    })
+    .OrderByDescending(x => x.MedicamentsCount)
+    .First();
+```
+
+Wygenerowane zapytanie:
+```sql
+select visit2_.PatientId as col_0_0_, patient3_.Name as col_1_0_, patient3_.Surname as col_2_0_, (count(*)) as col_3_0_ 
+from RecipeMedicaments recipemedi0_ 
+left outer join Recipes recipe1_ on recipemedi0_.RecipeId=recipe1_.Id 
+left outer join Visits visit2_ on recipe1_.VisitId=visit2_.Id 
+left outer join Patients patient3_ on visit2_.PatientId=patient3_.Id 
+group by visit2_.PatientId , patient3_.Name , patient3_.Surname 
+order by (count(*)) desc 
+OFFSET 0 ROWS 
+FETCH FIRST 1 ROWS ONLY
+```
