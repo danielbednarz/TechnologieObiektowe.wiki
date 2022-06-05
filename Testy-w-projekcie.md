@@ -49,7 +49,7 @@ JOIN Visits visit
 ON visit.[DoctorId] = employee.[Id]
 JOIN Departments department
 ON department.[Id] = employee.[DepartmentId]
-WHERE LEN(visit.Diagnosis) > 10
+WHERE LEN(visit.[Diagnosis]) > 10
 GROUP BY department.[Name]
 ORDER BY VisitTotalCost DESC
 ```
@@ -60,11 +60,11 @@ Zapytanie SELECT zwracające firmy wraz z liczbą leków przepisanych, posortowa
 SELECT medicament.[Company], medicament.[Name], COUNT(medicament.[Name]) as PrescribedMedicamentsCount
 FROM Medicaments medicament
 JOIN MedicamentRecipes medicamentRecipe
-ON medicament.Id = medicamentRecipe.MedicamentId
+ON medicament.[Id] = medicamentRecipe.[MedicamentId]
 JOIN Recipes recipe
-ON recipe.Id = medicamentRecipe.RecipeId
+ON recipe.[Id] = medicamentRecipe.[RecipeId]
 JOIN Visits visit
-ON visit.Id = recipe.VisitId
+ON visit.[Id] = recipe.[VisitId]
 GROUP BY medicament.[Company], medicament.[Name]
 ORDER BY PrescribedMedicamentsCount DESC
 ```
@@ -72,12 +72,12 @@ ORDER BY PrescribedMedicamentsCount DESC
 Zapytanie SELECT zwracające pacjenta, który ma przepisane największą liczbę leków.
 
 ```sql
-SELECT TOP 1 patient.[Id], patient.[Name], patient.[Surname], COUNT(recipe.Id) as NumberOfVisits
+SELECT TOP 1 patient.[Id], patient.[Name], patient.[Surname], COUNT(recipe.[Id]) as NumberOfVisits
 FROM Patients patient
 JOIN Visits visit
-ON patient.Id = visit.PatientId
+ON patient.[Id] = visit.[PatientId]
 JOIN Recipes recipe
-ON recipe.VisitId = visit.Id
+ON recipe.[VisitId] = visit.[Id]
 GROUP BY patient.[Id], patient.[Name], patient.[Surname]
 ORDER BY NumberOfVisits DESC
 ```
