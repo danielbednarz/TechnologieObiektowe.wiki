@@ -159,3 +159,26 @@ var query = context.MedicamentRecipes.Include(x => x.Medicament)
 Wygenerowane zapytanie:
 
 ![image](https://user-images.githubusercontent.com/93934871/172066227-48caca48-2b68-47d0-b539-34d6cfb47a8d.png)
+
+4. Realizacja w LINQ:
+```csharp
+var query = context.MedicamentRecipes
+                .Include(x => x.Recipe)
+                    .ThenInclude(y => y.Visit)
+                    .ThenInclude(z => z.Patient)
+                .GroupBy(x => new { PatientId = x.Recipe.Visit.Patient.Id, PatientName = x.Recipe.Visit.Patient.Name, PatientSurname = x.Recipe.Visit.Patient.Surname })
+                .Select(x => new
+                {
+                    PatientId = x.Key.PatientId,
+                    PatientName = x.Key.PatientName,
+                    PatientSurname = x.Key.PatientSurname,
+                    MedicamentsCount = x.Count()
+                })
+                .OrderByDescending(x => x.MedicamentsCount)
+                .First();
+```
+
+Wygenerowane zapytanie:
+
+![image](https://user-images.githubusercontent.com/93934871/172066916-2b95021c-5d21-49a3-baf1-23abafe06507.png)
+
