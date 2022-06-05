@@ -57,14 +57,12 @@ ORDER BY VisitTotalCost DESC
 Zapytanie SELECT zwracające firmy wraz z liczbą leków przepisanych, posortowanych malejąco.
 
 ```sql
-SELECT medicament.[Company], medicament.[Name], COUNT(medicament.[Name]) as PrescribedMedicamentsCount
+SELECT medicament.[Company], medicament.[Name], COUNT(*) as PrescribedMedicamentsCount
 FROM Medicaments medicament
 JOIN MedicamentRecipes medicamentRecipe
 ON medicament.[Id] = medicamentRecipe.[MedicamentId]
 JOIN Recipes recipe
 ON recipe.[Id] = medicamentRecipe.[RecipeId]
-JOIN Visits visit
-ON visit.[Id] = recipe.[VisitId]
 GROUP BY medicament.[Company], medicament.[Name]
 ORDER BY PrescribedMedicamentsCount DESC
 ```
