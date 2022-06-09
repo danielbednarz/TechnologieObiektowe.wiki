@@ -160,6 +160,8 @@ Wygenerowane zapytanie:
 
 ![image](https://user-images.githubusercontent.com/93934871/172066227-48caca48-2b68-47d0-b539-34d6cfb47a8d.png)
 
+Warto tutaj zwrócić uwagę na nadmiarowe złączenia. Pomimo złączenia tabel Recipes oraz Visits w LINQ, w wygenerowanym przez EF zapytaniu brak złączeń do tych tabel. Jest to na tyle "inteligentne" narzędzie, że samo wykrywa niepotrzebne złączenia i nie uwzględnia ich w generowanym zapytaniu w celu zapewnienia jak najlepszej wydajności.
+
 4. Realizacja w LINQ:
 ```csharp
 var query = context.MedicamentRecipes
