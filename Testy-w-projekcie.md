@@ -13,6 +13,86 @@ Etap testów podzielono na kilka części:
     * Table-per-Concrete-Type (TPC),
     * Table-per-Type (TPT).
 
+### Metodyka przeprowadzonych testów
+Do pomiarów wydajnościowych zastosowana została klasa Stopwatch z biblioteki System.Diagnostics. Umożliwia ona wykonanie dokładnych pomiarów czasu jaki upłynął. W celu zachowania spójności i ułatwienia sporządzania pomiarów dla określonych operacji, została napisana metoda, która jako parametr przyjmuje delegatę (typ reprezentujący odwołanie do metody). Dzięki temu jako parametr można przekazywać metody, dla których następuje zmierzenie czasu jaki upłynął od jej wywołania do zakończenia.
+
+```csharp
+public class StopwatchHelper
+    {
+        public static TimeSpan MeasureExecutionTime(Action method)
+        {
+            Stopwatch stopwatch = new();
+
+            stopwatch.Start();
+            method();
+            stopwatch.Stop();
+            
+            var elapsedTime = stopwatch.Elapsed;
+            
+            stopwatch.Reset();
+
+            return elapsedTime;
+        }
+    }
+```
+_Tak prezentuje się klasa StopwatchHelper wraz z metodą MeasureExecutionTime realizującą pomiar czasu dla wybranych metod._
+
+Jej wywołanie prezentuje się następująco:
+```csharp
+var addRangeElapsedTime = StopwatchHelper.MeasureExecutionTime(() => context.Medicaments.AddRange(medicaments));
+var saveChangesElapsedTime = StopwatchHelper.MeasureExecutionTime(() => context.SaveChanges());
+```
+
+Do zapisu pomiarów przeprowadzonych za pomocą powyższej metody, została napisana osobna klasa Logger wraz z metodą WriteCsvLog. Realizuje ona zapis określonych wartości do pliku .csv. Dzięki temu, możliwe jest w wygodny sposób przejrzenie wyników, porównanie ich oraz sporządzenie na tej podstawie odpowiednich wykresów. 
+```csharp
+        public static void WriteCsvLog(OrmType orm, TableType table, OperationType operation, TimeSpan elapsedTime)
+        {
+            FileInfo logFileInfo;
+
+            string logFilePath = "C:\\temp\\";
+            logFilePath = logFilePath + "Log-" + System.DateTime.Today.ToString("MM-dd-yyyy") + "." + "csv";
+            logFileInfo = new FileInfo(logFilePath);
+
+            DirectoryInfo logDirInfo = new(logFileInfo.DirectoryName);
+            if (!logDirInfo.Exists)
+            {
+                logDirInfo.Create();
+            }
+
+            FileStream fileStream;
+            bool isNewFile = false;
+
+            if (!logFileInfo.Exists)
+            {
+                fileStream = logFileInfo.Create();
+                isNewFile = true;
+            }
+            else
+            {
+                fileStream = new FileStream(logFilePath, FileMode.Append);
+            }
+
+            StreamWriter log = new(fileStream);
+
+            if (isNewFile)
+            {
+                log.WriteLine("ORM;Table;Operation;ElapsedTime;");
+            }
+
+            log.WriteLine($"{orm};{table};{operation};{elapsedTime};");
+            log.Close();
+        }
+```
+_Implementacja metody realizującej logowanie do pliku csv. Warto zwrócić uwagę na parametry jakie przyjmuje metoda (typu Enum). Dzieki temu logowane informacje są spójne._
+
+#### SQL Server - różnice pomiędzy pierwszym uruchomieniem bazy danych, a kolejnym
+Problemem na który warto zwrócić uwagę podczas tego typu testów jest cache'owanie zapytań w pamięci. Przy pierwszym wywołaniu zapytania, dane nie są w cache, z racji czego muszą być pobrane bezpośrednio z dysku. Ponadto, przygotowywany jest plan wykonania (ang. execution time), którego sporządzenie również wymaga dodatkowego nakładu czasu. Ma to przełożenie na czas wykonania zapytania - jest on dłuższy niż przy ponownym wywołaniu tego samego zapytania. Z tego względu, w celu zmierzenia prawidłowych wyników, przed każdym pomiarem należy czyścić pamięć cache bazy danych. Można to zrobić za pomocą następujących poleceń:
+```sql
+DBCC FREEPROCCACHE
+DBCC DROPCLEANBUFFERS
+```
+
+
 ### Przykładowe zapytania wykorzystane podczas testów
 
 **SELECT**<br />
