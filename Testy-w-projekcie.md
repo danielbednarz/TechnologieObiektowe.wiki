@@ -1,7 +1,3 @@
-### Testy dwóch narzędzi odwzorowania obiektowo-relacyjnego - Entity Framework oraz NHibernate
-
-***
-
 Przeprowadzone testy obu narzędzi zostaną zrealizowane na tym samym komputerze. Rozważane jest przeprowadzenie tej samej grupy testów na kilku urządzeniach o różniących się specyfikacjach.
 
 Etap testów podzielono na kilka części:
