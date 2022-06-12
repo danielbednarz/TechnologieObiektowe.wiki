@@ -48,3 +48,40 @@ context.Visits.UpdateRange(visitsToUpdate);
 context.SaveChanges();
 ```
 _Listing 3. Ustawienie kosztu na 0 dla przyszłych wizyt._
+
+## NHibernate
+### Dodawanie danych
+Metoda **Save()** jest wykorzystywana do dodania rekordu do utworzonego kontekstu bazy danych. Generuje ona i przypisuje unikalny identyfikator do tworzonego obiektu. NHibernate, w przeciwieństwie do Entity Framework, nie wymaga ręcznego śledzenia zmian w obiektach. Użytkownik rozpoczyna transakcję, wykonuje wszystkie operacje, a następnie wykonuje Commit() lub Rollback() w zależności, czy wszystko przebiegło poprawnie, czy jednak wystąpiły błędy.
+Istotną różnicą w stosunku do Entity Framework jest brak odpowiednika dla metody **AddRange()**. W realizowanym projekcie, wykonano jej własną wersję w kontekście bazodanowym poprzez połączenie pętli foreach z opisaną wcześniej metodą **Save()**.
+
+``` csharp
+try
+{
+    context.BeginTransaction();
+
+    var selectReceiptsElapsedTime = StopwatchHelper.MeasureExecutionTime(() => Query.SelectReceipts(context));
+    Logger.WriteCsvLog(OrmType.NHibernate, TableType.MultipleTables, OperationType.Select, selectReceiptsElapsedTime);
+
+    var selectDepartmentsVisitsCostsElapsedTime = StopwatchHelper.MeasureExecutionTime(() => Query.SelectDepartmentsVisitsCosts(context));
+    Logger.WriteCsvLog(OrmType.NHibernate, TableType.MultipleTables, OperationType.Select, selectDepartmentsVisitsCostsElapsedTime);
+
+    var selectCompaniesWithMedicamentsCountElapsedTime = StopwatchHelper.MeasureExecutionTime(() => Query.SelectCompaniesWithMedicamentsCount(context));
+    Logger.WriteCsvLog(OrmType.NHibernate, TableType.MultipleTables, OperationType.Select, selectCompaniesWithMedicamentsCountElapsedTime);
+
+    var selectPatientWithMostMedicinesElapsedTime = StopwatchHelper.MeasureExecutionTime(() => Query.SelectPatientWithMostMedicines(context));
+    Logger.WriteCsvLog(OrmType.NHibernate, TableType.MultipleTables, OperationType.Select, selectPatientWithMostMedicinesElapsedTime);
+}
+catch (Exception ex)
+{
+    Console.WriteLine(ex.ToString());
+    await context.RollbackAsync();
+}
+finally 
+{
+    context.CloseTransaction();
+    Console.WriteLine("Zakończono działanie");
+}
+
+```
+
+Istnieje również trzecia, specjalna metoda - **SaveOrUpdate()**. Jej rolą jest wykonanie odpowiedniej operacji - dodania lub aktualizacji w zależności od faktu, czy obiekt już istnieje w bazie. Zazwyczaj jest wykorzystywana podczas pracy na kolekcji, gdzie mogą znaleźć się zarówno nowe obiekty, jak i już istniejące, jednak zmodyfikowane względem ich pierwotnych wersji.
