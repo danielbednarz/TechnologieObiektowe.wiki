@@ -449,6 +449,50 @@ Proszę zwrócić uwagę na wykorzystanie sparametryzowanych zapytań, gdzie jed
 
 #### Realizacja w NHibernate
 
+1. Realizacja w LINQ
+``` csharp
+var recipeMedicaments = context.RecipeMedicaments
+    .Fetch(x => x.Medicament)
+    .Fetch(x => x.Recipe)
+        .ThenFetch(y => y.Visit)
+    .Where(x => x.Medicament.Company == "Merck" && (x.Medicament.Type == "proszek" || x.Medicament.Type == "zastrzyk")).ToList();
+
+recipeMedicaments.ForEach(x => x.Recipe.Visit.Description = "Leki wycofane");
+context.UpdateRange(recipeMedicaments);
+context.Commit();
+```
+
+Wygenerowane zapytanie:
+``` sql
+UPDATE Employees SET Name = @p0, Surname = @p1, BirthDate = @p2, Gender = @p3, Address = @p4, Salary = @p5, DepartmentId = @p6 WHERE Id = @p7;
+@p0 = 'Marianna' [Type: String (4000:0:0)], 
+@p1 = 'Grabowska' [Type: String (4000:0:0)], 
+@p2 = 1980-07-27T00:00:00.0000000 [Type: DateTime2 (8:0:0)], 
+@p3 = 1 [Type: Int32 (0:0:0)], 
+@p4 = 'IRQH' [Type: String (4000:0:0)], 
+@p5 = 95165 [Type: Double (0:0:0)], 
+@p6 = 6 [Type: Int32 (0:0:0)], 
+@p7 = 910 [Type: Int32 (0:0:0)]
+UPDATE Employees SET Name = @p0, Surname = @p1, BirthDate = @p2, Gender = @p3, Address = @p4, Salary = @p5, DepartmentId = @p6 WHERE Id = @p7;
+@p0 = 'Bozena' [Type: String (4000:0:0)],
+@p1 = 'Kowalska' [Type: String (4000:0:0)], 
+@p2 = 1988-04-13T00:00:00.0000000 [Type: DateTime2 (8:0:0)], 
+@p3 = 1 [Type: Int32 (0:0:0)], 
+@p4 = 'GVSUFOBMMPRYS' [Type: String (4000:0:0)], 
+@p5 = 64632 [Type: Double (0:0:0)], 
+@p6 = 6 [Type: Int32 (0:0:0)], 
+@p7 = 1054 [Type: Int32 (0:0:0)]
+UPDATE Employees SET Name = @p0, Surname = @p1, BirthDate = @p2, Gender = @p3, Address = @p4, Salary = @p5, DepartmentId = @p6 WHERE Id = @p7;
+@p0 = 'Stanislawa' [Type: String (4000:0:0)], 
+@p1 = 'Wisniewska' [Type: String (4000:0:0)], 
+@p2 = 1959-11-23T00:00:00.0000000 [Type: DateTime2 (8:0:0)], 
+@p3 = 1 [Type: Int32 (0:0:0)], 
+@p4 = 'EXQLJFZT' [Type: String (4000:0:0)], 
+@p5 = 84570.5 [Type: Double (0:0:0)], 
+@p6 = 4 [Type: Int32 (0:0:0)], 
+@p7 = 1015 [Type: Int32 (0:0:0)]
+```
+
 2. Realizacja w LINQ
 ```csharp
 List<Doctor> doctors = context.Doctors
