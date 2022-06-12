@@ -447,6 +447,22 @@ _Wygenerowany przez EF skrypt do aktualizacji rekordu. Dla każdego rekordu gene
 
 Proszę zwrócić uwagę na wykorzystanie sparametryzowanych zapytań, gdzie jeden parametr odnosi się do Id, natomiast drugi do wartości jaką jest aktualizowany opis wizyty. Warto również podkreślić fakt, iż tak Entity Framework aktualizuje jedynie te kolumny, które zostały zmienione, pozostałe właściwości nie są dołączane do zapytania. Jest to tzw. partial-update.
 
+2. Realizacja w LINQ
+```csharp
+List<Doctor> doctors = context.Doctors
+    .Include(x => x.Department)
+    .Include(x => x.Visits)
+    .Where(x => x.Department.Name.Contains("Chorób") && x.Specialization == "Alergolog").ToList();
+
+doctors.ForEach(x => x.Salary += x.Visits.Count * 20);
+
+context.SaveChanges();
+```
+
+Wygenerowane zapytanie:
+![image](https://user-images.githubusercontent.com/93934871/173247495-6711b603-615f-4831-b364-40ff27bba3fa.png)
+
+
 #### Realizacja w NHibernate
 
 1. Realizacja w LINQ
