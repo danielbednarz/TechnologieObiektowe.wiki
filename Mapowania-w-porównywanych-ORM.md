@@ -1,3 +1,4 @@
+## NHibernate
 ### Metody w NHibernate
 NHibernate udostępnia domyślnie dwa główne metody mapowania obiektowo-relacyjnego [1]:
 * poprzez utworzenie pliku XML - stosowane domyślnie, na jego przykładzie są opisywane przykłady w dokumentacji narzędzia,
@@ -77,8 +78,52 @@ public static ISession OpenSession(string connectionString)
 _Listing 3. Konfiguracja Fluent NHibernate wraz z auto-mapowaniem_
 
 
+## Entity Framework
+### Domyślne mapowanie
+Entity Framework dostarcza domyślnego mapowania encji, jedynie po zdefiniowaniu ich jako DbSet w klasie kontekstu bazy danych (musi ona dziedziczyć po DbContext). Bez dostarczenia konfiguracji mapowania, Entity Framework sam domyślnie zinterpretuje relacje pomiędzy wszystkimi encjami. Wykrywa on typy relacji w encjach (1:1, 1:N, N:M) Oczywiście nie jest to zalecane, ze względu na brak kontroli w sposobie interpretacji danych przez ORM.
 
+```csharp
+public DbSet<Medicament> Medicaments { get; set; }
+public DbSet<Recipe> Recipes { get; set; }
+public DbSet<Doctor> Doctors { get; set; }
+public DbSet<Employee> Employees { get; set; }
+public DbSet<Visit> Visits { get; set; }
+public DbSet<Patient> Patients { get; set; }
+public DbSet<Department> Departments { get; set; }
+public DbSet<TechnicalWorker> TechnicalWorkers { get; set; }
+public DbSet<Nurse> Nurses { get; set; }
+public DbSet<RecipeMedicament> RecipeMedicaments { get; set; }
+```
+_Listing 4. Zdefiniowanie encji jako DbSet._
 
+### Fluent API
+Przesłaniając metodę OnModelCreating, można zdefiniować konfigurację dla każdej tabeli zgodnie z poniższym przykładem.
+```csharp
+modelBuilder.Entity<RecipeMedicament>().HasKey(x => new { x.MedicamentId, x.RecipeId });
+modelBuilder.Entity<RecipeMedicament>()
+    .HasOne(x => x.Medicament)
+    .WithMany(y => y.MedicamentRecipes)
+    .HasForeignKey(x => x.MedicamentId);
+modelBuilder.Entity<RecipeMedicament>()
+    .HasOne(x => x.Recipe)
+    .WithMany(y => y.MedicamentRecipes)
+    .HasForeignKey(x => x.RecipeId);
+```
+_Listing 5. Konfiguracja relacji wielu do wielu._
+
+### Adnotacje danych
+Entity Framework dostarcza również DataAnnotations, za pomocą których możliwe jest zdefiniowanie w konkretnym modelu odpowiednich właściwości i dostarczenie dodatkowych informacji dla EF [3].
+```csharp
+public class Department
+{
+    [Key]
+    public int Id { get; set; }
+    public string Name { get; set; }
+    public int PhoneNumber { get; set; }
+    public ICollection<Employee> Employees { get; set; }
+}
+```
+_Listing 6. Oznaczenie za pomocą atrybutu [Key] pola, które jest kluczem głównym w danej tabeli._
 
 ***
 
@@ -87,3 +132,5 @@ Referencje:
 [1] [Chapter 5. Basic O/R Mapping, NHibernate docs](https://nhibernate.info/doc/nhibernate-reference/mapping.html)
 
 [2] [Fluent NHibernate, github.com](https://github.com/nhibernate/fluent-nhibernate/wiki/Getting-started)
+
+[3] [Entity Framework 6, Data annotations](https://docs.microsoft.com/en-us/ef/ef6/modeling/code-first/data-annotations)
