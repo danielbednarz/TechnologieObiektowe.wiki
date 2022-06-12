@@ -408,6 +408,20 @@ WHERE medicament.Company = 'Merck'
 	AND medicament.[Type] IN ('proszek', 'zastrzyk')
 ```
 
+2. Zapytanie, aktualizujące pensję każdego doktora o specjalizacji "Alergolog" na oddziałach, które w nazwie posiadają słowo "Chorób" o kwotę wynikającą z przemnożenia jego łącznej liczby wizyt * 20.
+``` sql
+UPDATE Employees
+SET [Salary] = ([Salary] + (SELECT(count(*) * 20) FROM Visits visit WHERE visit.[DoctorId] = doctor.[Id]))
+FROM Employees employee
+JOIN Doctors doctor
+ON doctor.[Id] = employee.[Id]
+JOIN Departments department
+ON department.[Id] = employee.[DepartmentId]
+JOIN Visits visit
+ON visit.[DoctorId] = doctor.[Id]
+WHERE department.[Name] LIKE '%Chorób%' AND doctor.[Specialization] = 'Alergolog'
+```
+
 #### Realizacja w Entity Framework
 1. Realizacja w LINQ
 ```csharp
@@ -432,3 +446,31 @@ Wygenerowane zapytanie:
 _Wygenerowany przez EF skrypt do aktualizacji rekordu. Dla każdego rekordu generowane jest osobne zapytanie._
 
 Proszę zwrócić uwagę na wykorzystanie sparametryzowanych zapytań, gdzie jeden parametr odnosi się do Id, natomiast drugi do wartości jaką jest aktualizowany opis wizyty. Warto również podkreślić fakt, iż tak Entity Framework aktualizuje jedynie te kolumny, które zostały zmienione, pozostałe właściwości nie są dołączane do zapytania. Jest to tzw. partial-update.
+
+#### Realizacja w NHibernate
+
+2. Realizacja w LINQ
+```csharp
+List<Doctor> doctors = context.Doctors
+    .Fetch(x => x.Department)
+    .Fetch(x => x.Visits)
+    .Where(x => x.Department.Name.Like("%Chorób%") && x.Specialization == "Alergolog").ToList();
+
+doctors.ForEach(x => x.Salary += x.Visits.Count * 20);
+context.UpdateRange(doctors);
+context.Commit();
+```
+
+Wygenerowane zapytanie:
+``` sql
+UPDATE Employees SET Name = @p0, Surname = @p1, BirthDate = @p2, Gender = @p3, Address = @p4, Salary = @p5, DepartmentId = @p6 
+WHERE Id = @p7; 
+@p0 = 'Alicja' [Type: String (4000:0:0)], 
+@p1 = 'Kozlowska' [Type: String (4000:0:0)], 
+@p2 = 1961-01-23T00:00:00.0000000 [Type: DateTime2 (8:0:0)], 
+@p3 = 1 [Type: Int32 (0:0:0)], 
+@p4 = 'VNFMEJCFB' [Type: String (4000:0:0)], 
+@p5 = 96431 [Type: Double (0:0:0)], 
+@p6 = 6 [Type: Int32 (0:0:0)], 
+@p7 = 1029 [Type: Int32 (0:0:0)]
+```
