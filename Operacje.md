@@ -81,7 +81,7 @@ _Listing 4. Dodawanie oddziałów w NHibernate_
 
 Istotną różnicą w stosunku do Entity Framework jest brak odpowiednika dla metody **AddRange()**. W realizowanym projekcie, zaimplementowano jej własną wersję w kontekście bazodanowym poprzez połączenie pętli foreach z opisaną wcześniej metodą **Save()**.
 
-## Usuwanie danych
+### Usuwanie danych
 Usuwanie w NHibernate odbywa się za pośrednictwem metody **Delete()**. Podczas realizacji tej operacji, należy zwrócić uwagę na zastosowanie odpowiedniej kolejności oraz na wybór kaskadowości podczas mapowania.
 
 ``` csharp
@@ -91,7 +91,7 @@ session.Query<Employee>()
 ```
 _Listing 5. Przykład usuwania_
 
-## Aktualizacja danych
+### Aktualizacja danych
 Wykorzystując metodę **Update()**, możliwe jest zaktualizowanie obiektów. W przypadku, gdy wybrany obiekt nie istnieje w bazie danych, aplikacja wyrzuci wyjątek. Istnieje jednak trzecia metoda - **SaveOrUpdate()**. Jej rolą jest wykonanie odpowiedniej operacji - dodania lub aktualizacji w zależności od faktu, czy obiekt już istnieje w bazie. Zazwyczaj jest wykorzystywana podczas pracy na kolekcji, gdzie mogą znaleźć się zarówno nowe obiekty, jak i już istniejące, jednak zmodyfikowane względem ich pierwotnych wersji.
 
 ``` csharp
