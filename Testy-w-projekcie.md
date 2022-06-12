@@ -429,4 +429,6 @@ Wygenerowane zapytanie:
 
 ![image](https://user-images.githubusercontent.com/93934871/173232650-b8cd72b0-8f13-4934-b90e-488353474dfa.png)
 
-_Wygenerowany przez EF skrypt do aktualizacji rekordu. Dla każdego rekordu generowane jest osobne zapytanie. Proszę zwrócić uwagę na wykorzystanie zparametryzowanych zapytań, gdzie jeden parametr odnosi się do Id, natomiast drugi do wartości jaką jest aktualizowany opis wizyty._
+_Wygenerowany przez EF skrypt do aktualizacji rekordu. Dla każdego rekordu generowane jest osobne zapytanie._
+
+Proszę zwrócić uwagę na wykorzystanie sparametryzowanych zapytań, gdzie jeden parametr odnosi się do Id, natomiast drugi do wartości jaką jest aktualizowany opis wizyty. Warto również podkreślić fakt, iż tak Entity Framework aktualizuje jedynie te kolumny, które zostały zmienione, pozostałe właściwości nie są dołączane do zapytania. Jest to tzw. partial-update.
