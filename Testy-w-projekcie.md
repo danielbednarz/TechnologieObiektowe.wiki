@@ -93,9 +93,9 @@ DBCC DROPCLEANBUFFERS
 ```
 
 
-### Przykładowe zapytania wykorzystane podczas testów
+## Przykładowe zapytania wykorzystane podczas testów
 
-**SELECT**<br />
+### SELECT
 1. Zapytanie SELECT zwracające liczbę wszystkie tabletki dla recept starszych niż 2015, gdzie koszt wizyty był większy niż 300zł oraz pacjent był kobietą.
 
 ```sql
@@ -174,7 +174,7 @@ Rezultaty:
 ![image](https://user-images.githubusercontent.com/93934871/172066791-8b0674c0-ee71-487b-9461-100d9822dd40.png)
 
 
-### Realizacja w Entity Framework
+#### Realizacja w Entity Framework
 
 1. Realizacja w LINQ:
 ```csharp
@@ -261,7 +261,7 @@ Wygenerowane zapytanie:
 ![image](https://user-images.githubusercontent.com/93934871/172066916-2b95021c-5d21-49a3-baf1-23abafe06507.png)
 
 
-### Realizacja w NHibernate
+#### Realizacja w NHibernate
 
 1. 
 Realizacja w LINQ:
@@ -391,3 +391,42 @@ order by (count(*)) desc
 OFFSET 0 ROWS 
 FETCH FIRST 1 ROWS ONLY
 ```
+
+### UPDATE
+1. Zapytanie aktualizujące opis wizyty na 'Leki wycofane' dla leków firmy Merck, gdzie typ leku to zastrzyk lub proszek.
+```sql
+UPDATE visit
+SET [Description] = 'Leki wycofane'
+FROM Visits visit
+JOIN Recipes recipe
+ON visit.Id = recipe.VisitId
+JOIN RecipeMedicaments recipeMedicament
+ON recipe.Id = recipeMedicament.RecipeId
+JOIN Medicaments medicament
+ON medicament.Id = recipeMedicament.MedicamentId
+WHERE medicament.Company = 'Merck'
+	AND medicament.[Type] IN ('proszek', 'zastrzyk')
+```
+
+#### Realizacja w Entity Framework
+1. Realizacja w LINQ
+```csharp
+var query = context.RecipeMedicaments
+    .Include(x => x.Medicament)
+    .Include(x => x.Recipe)
+    .ThenInclude(y => y.Visit)
+    .Where(x => x.Medicament.Company == "Merck" && (x.Medicament.Type == "proszek" || x.Medicament.Type == "zastrzyk")).ToList();
+
+foreach (var record in query)
+{
+    record.Recipe.Visit.Description = "Leki wycofane";
+}
+
+context.SaveChanges();
+```
+
+Wygenerowane zapytanie:
+
+![image](https://user-images.githubusercontent.com/93934871/173232650-b8cd72b0-8f13-4934-b90e-488353474dfa.png)
+
+_Wygenerowany przez EF skrypt do aktualizacji rekordu. Proszę zwrócić uwagę na wykorzystanie zparametryzowanych zapytań, gdzie jeden parametr odnosi się do Id, natomiast drugi do wartości jaką jest aktualizowany opis wizyty._
