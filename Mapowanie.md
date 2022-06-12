@@ -58,6 +58,8 @@ _Listing 2. Mapowanie Fluent NHibernate_
 
 Ten rodzaj mapowania jest bardziej przejrzysty oraz umożliwia prostszą refaktoryzację kodu w stosunku do mapowania poprzez XML. Jego główną przewagą nad mapowaniem przez kod wbudowanym w narzędzie NHibernate, na bazie dotychczasowych doświadczeń jest fakt, że posiada znacznie większe wsparcie społeczności oraz bardziej rozbudowaną dokumentację, co jest istotnym aspektem w przypadku natknięcia się na problem.
 
+NHibernate natywnie wspiera mapowanie M:N. Realizuje je w poprawny sposób, tj. tworzy tabelę pośrednią, zawierającą klucze obce do obu tabel. Sami twórcy ORM-a twierdzą jednak, że bardzo rzadko dobrym pomysłem jest stosowanie tego rozwiązania [4]. Posiada ograniczone możliwości konfiguracji, a jego największą wadą jest brak możliwości umieszczenia dodatkowych kolumn w tabeli pośredniczącej. Z tego powodu, zaleca się zrealizować mapowanie poprzez uwzględnienie tabeli pośredniej oraz wykorzystanie dwóch połączeń 1:N.
+
 ### Auto-mapowanie
 
 W przypadku wyboru opisywanej biblioteki, użytkownik otrzymuje także opcję auto-mapowania, gdzie cały proces oparty jest na samym projekcie encji. W przypadku jej wyboru, użytkownik nie tworzy osobnych plików mapujących, co powoduje zauważalne zaoszczędzenie czasu, ale jednocześnie zmniejsza możliwości konfiguracji.
@@ -134,3 +136,5 @@ Referencje:
 [2] [Fluent NHibernate, github.com](https://github.com/nhibernate/fluent-nhibernate/wiki/Getting-started)
 
 [3] [Entity Framework 6, Data annotations](https://docs.microsoft.com/en-us/ef/ef6/modeling/code-first/data-annotations)
+
+[4] [NHibernate docs, Best practices](https://nhibernate.info/doc/nh/en/index.html#best-practices)
