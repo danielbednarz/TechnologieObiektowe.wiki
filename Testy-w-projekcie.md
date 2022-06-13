@@ -173,22 +173,24 @@ Rezultaty:
 
 ![image](https://user-images.githubusercontent.com/93934871/172066791-8b0674c0-ee71-487b-9461-100d9822dd40.png)
 
-5. Zapytanie SELECT zwracające z każdego działu nazwisko i specjalizację lekarza oraz liczbę przeprowadzonych przez niego wizyt.
+5. Zapytanie SELECT zwracające z każdego działu nazwisko i specjalizację lekarza oraz liczbę przeprowadzonych przez niego wizyt w danym roku.
 
 ```sql
-SELECT department.[Name], employee.[Surname], doctor.[Specialization], COUNT(*) as visitsPerDepartment
+SELECT Year(visit.[VisitDate]) as [Year], department.[Name], employee.[Surname], doctor.[Specialization], COUNT(*) as visitsPerDepartment
 FROM Employees employee
 JOIN Doctor doctor
 ON employee.[Id] = doctor.[Id]
 JOIN Departments department
 ON employee.[DepartmentId] = department.[Id]
-GROUP BY department.[Name], employee.[Surname], doctor.Specialization
+JOIN Visits visit
+ON employee.[Id] = visit.[DoctorId]
+GROUP BY Year(visit.VisitDate), department.[Name], employee.[Surname], doctor.Specialization
 ORDER BY visitsPerDepartment desc
 ```
 
 Rezultaty:
 
-![image](https://user-images.githubusercontent.com/93934871/173429963-426cf247-7671-4210-b741-085b7982f52b.png)
+![image](https://user-images.githubusercontent.com/93934871/173434967-c67ebe05-2093-4639-8c51-113d9303369a.png)
 
 
 #### Realizacja w Entity Framework
@@ -279,20 +281,25 @@ Wygenerowane zapytanie:
 
 5. Realizacja w LINQ:
 ```csharp
-var query = context.Doctors
-    .Include(x => x.Department)
-    .GroupBy(x => new { DepartmentName = x.Department.Name, x.Surname, x.Specialization })
+var query = context.Visits
+    .Include(x => x.Doctor)
+    .ThenInclude(x => x.Department)
+    .GroupBy(x => new { x.VisitDate.Year, DepartmentName = x.Doctor.Department.Name, x.Doctor.Surname, x.Doctor.Specialization })
     .Select(x => new
     {
+        x.Key.Year,
         x.Key.DepartmentName,
         x.Key.Surname,
         x.Key.Specialization,
         VisitsPerDeparment = x.Count()
-    }).ToList();
+    })
+    .OrderByDescending(x => x.VisitsPerDeparment).ToList();
 ```
 Wygenerowane zapytanie:
 
-![image](https://user-images.githubusercontent.com/93934871/173432707-95b8f946-c619-4cb8-872a-0270d6c8bcbf.png)
+![image](https://user-images.githubusercontent.com/93934871/173442156-bb93da26-4763-49aa-ac67-fd2fd1ecbca8.png)
+
+Warto zwrócić na różnicę przy pobieraniu roku z daty. W przypadku "ręcznie" napisanego zapytania SQL, posłużono się funkcją YEAR(), natomiast EF wykorzystał funkcję DATEPART(). Ponadto, EF zamiast robić standardowe złączenie, zastosował złączenie w którym stosuje podzapytanie, w którym to łączy tabelę pracowników z tabelą pochodną (lekarzy).
 
 #### Realizacja w NHibernate
 
