@@ -534,3 +534,5 @@ WHERE Id = @p7;
 @p6 = 6 [Type: Int32 (0:0:0)], 
 @p7 = 1029 [Type: Int32 (0:0:0)]
 ```
+
+### Pomiary czasowe
