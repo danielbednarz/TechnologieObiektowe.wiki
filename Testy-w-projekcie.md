@@ -173,6 +173,23 @@ Rezultaty:
 
 ![image](https://user-images.githubusercontent.com/93934871/172066791-8b0674c0-ee71-487b-9461-100d9822dd40.png)
 
+5. Zapytanie SELECT zwracające z każdego działu nazwisko i specjalizację lekarza oraz liczbę przeprowadzonych przez niego wizyt.
+
+```sql
+SELECT department.[Name], employee.[Surname], doctor.[Specialization], COUNT(*) as visitsPerDepartment
+FROM Employees employee
+JOIN Doctor doctor
+ON employee.[Id] = doctor.[Id]
+JOIN Departments department
+ON employee.[DepartmentId] = department.[Id]
+GROUP BY department.[Name], employee.[Surname], doctor.Specialization
+ORDER BY visitsPerDepartment desc
+```
+
+Rezultaty:
+
+![image](https://user-images.githubusercontent.com/93934871/173429963-426cf247-7671-4210-b741-085b7982f52b.png)
+
 
 #### Realizacja w Entity Framework
 
@@ -260,6 +277,22 @@ Wygenerowane zapytanie:
 
 ![image](https://user-images.githubusercontent.com/93934871/172066916-2b95021c-5d21-49a3-baf1-23abafe06507.png)
 
+5. Realizacja w LINQ:
+```csharp
+var query = context.Doctors
+    .Include(x => x.Department)
+    .GroupBy(x => new { DepartmentName = x.Department.Name, x.Surname, x.Specialization })
+    .Select(x => new
+    {
+        x.Key.DepartmentName,
+        x.Key.Surname,
+        x.Key.Specialization,
+        VisitsPerDeparment = x.Count()
+    }).ToList();
+```
+Wygenerowane zapytanie:
+
+![image](https://user-images.githubusercontent.com/93934871/173432707-95b8f946-c619-4cb8-872a-0270d6c8bcbf.png)
 
 #### Realizacja w NHibernate
 
