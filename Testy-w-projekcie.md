@@ -192,6 +192,33 @@ Rezultaty:
 
 ![image](https://user-images.githubusercontent.com/93934871/173434967-c67ebe05-2093-4639-8c51-113d9303369a.png)
 
+6. Zapytanie SELECT, zwracające 5 najczęściej wypisywanych na receptach typów leków w pierwszym kwartale danego roku (wizyta + recepta), gdy pacjent był starszy niż 30 lat
+
+``` sql
+SELECT TOP 5 medicament.[Type], YEAR(visit.[VisitDate]) AS Year, COUNT(*) AS MedicamentTypeCount
+FROM RecipeMedicaments recipeMedicament
+JOIN Medicaments medicament
+ON medicament.[Id] = recipeMedicament.[MedicamentId]
+JOIN Recipes recipe
+ON recipe.[Id] = recipeMedicament.[RecipeId]
+JOIN Visits visit
+ON recipe.[VisitId] = visit.[Id]
+JOIN Doctors doctor
+ON visit.[DoctorId] = doctor.[Id]
+JOIN Employees employee
+ON employee.[Id] = doctor.[Id]
+JOIN Patients patient
+ON visit.[PatientId] = patient.[Id]
+WHERE patient.[BirthDate] < DATEADD(year, -30, GETDATE())
+AND MONTH(recipe.[IssueDate]) <= 6 
+AND MONTH(visit.[VisitDate]) <= 6
+GROUP BY medicament.[Type], YEAR(visit.[VisitDate])
+ORDER BY medicamentTypeCount DESC
+```
+Rezultaty:
+
+![image](https://user-images.githubusercontent.com/76397419/173624626-32007a7d-5e5b-4774-af82-eb2d66471e2c.png)
+
 
 #### Realizacja w Entity Framework
 
@@ -430,6 +457,50 @@ group by visit2_.PatientId , patient3_.Name , patient3_.Surname
 order by (count(*)) desc 
 OFFSET 0 ROWS 
 FETCH FIRST 1 ROWS ONLY
+```
+
+6.
+Realizacja w LINQ:
+``` csharp
+var types = context.RecipeMedicaments
+    .Fetch(x => x.Medicament)
+    .Fetch(x => x.Recipe)
+        .ThenFetch(x => x.Visit)
+            .ThenFetch(x => x.Doctor)
+    .Fetch(x => x.Recipe)
+        .ThenFetch(x => x.Visit)
+            .ThenFetch(x => x.Patient)
+    .Where(x => x.Recipe.IssueDate.Month <= 6 && x.Recipe.Visit.VisitDate.Month <= 6 && x.Recipe.Visit.Patient.BirthDate <= DateTime.Today.AddYears(-30))
+    .GroupBy(x => new { MedicamentType = x.Medicament.Type, Year = x.Recipe.Visit.VisitDate.Year })
+    .Select(x => new
+    {
+        MedicamentType = x.Key.MedicamentType,
+        Year = x.Key.Year,
+        MedicamentTypeCount = x.Count()
+    })
+    .OrderByDescending(x => x.MedicamentTypeCount)
+    .Take(5)
+    .ToList();
+```
+
+Wygenerowane zapytanie:
+``` sql
+select medicament4_.Type as col_0_0_, datepart(year, visit2_.VisitDate) as col_1_0_, (count(*)) as col_2_0_ 
+from RecipeMedicaments recipemedi0_ 
+inner join Recipes recipe1_ on recipemedi0_.RecipeId=recipe1_.Id 
+inner join Visits visit2_ on recipe1_.VisitId=visit2_.Id 
+inner join Patients patient3_ on visit2_.PatientId=patient3_.Id 
+left outer join Medicaments medicament4_ on recipemedi0_.MedicamentId=medicament4_.Id 
+where datepart(month, recipe1_.IssueDate)<=@p0 
+and datepart(month, visit2_.VisitDate)<=@p1 
+and patient3_.BirthDate<=@p2 
+group by medicament4_.Type , datepart(year, visit2_.VisitDate) 
+order by (count(*)) desc 
+OFFSET 0 ROWS FETCH FIRST @p3 ROWS ONLY;
+@p0 = 6 [Type: Int32 (0:0:0)], 
+@p1 = 6 [Type: Int32 (0:0:0)], 
+@p2 = 1992-06-14T00:00:00.0000000+02:00 [Type: DateTime2 (8:0:0)], 
+@p3 = 5 [Type: Int32 (0:0:0)]
 ```
 
 ### UPDATE
