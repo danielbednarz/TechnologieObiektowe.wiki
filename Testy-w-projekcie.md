@@ -203,10 +203,6 @@ JOIN Recipes recipe
 ON recipe.[Id] = recipeMedicament.[RecipeId]
 JOIN Visits visit
 ON recipe.[VisitId] = visit.[Id]
-JOIN Doctors doctor
-ON visit.[DoctorId] = doctor.[Id]
-JOIN Employees employee
-ON employee.[Id] = doctor.[Id]
 JOIN Patients patient
 ON visit.[PatientId] = patient.[Id]
 WHERE patient.[BirthDate] < DATEADD(year, -30, GETDATE())
