@@ -192,7 +192,7 @@ Rezultaty:
 
 ![image](https://user-images.githubusercontent.com/93934871/173434967-c67ebe05-2093-4639-8c51-113d9303369a.png)
 
-6. Zapytanie SELECT, zwracające 5 najczęściej wypisywanych na receptach typów leków w pierwszym kwartale danego roku (wizyta + recepta), gdy pacjent był starszy niż 30 lat
+6. Zapytanie SELECT, zwracające 5 najczęściej wypisywanych na receptach typów leków w pierwszym półroczu danego roku (wizyta + recepta), gdy pacjent był starszy niż 30 lat
 
 ``` sql
 SELECT TOP 5 medicament.[Type], YEAR(visit.[VisitDate]) AS Year, COUNT(*) AS MedicamentTypeCount
