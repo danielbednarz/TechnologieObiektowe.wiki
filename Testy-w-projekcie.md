@@ -324,6 +324,30 @@ Wygenerowane zapytanie:
 
 Warto zwrócić na różnicę przy pobieraniu roku z daty. W przypadku "ręcznie" napisanego zapytania SQL, posłużono się funkcją YEAR(), natomiast EF wykorzystał funkcję DATEPART(). Ponadto, EF zamiast robić standardowe złączenie, zastosował złączenie w którym stosuje podzapytanie, w którym to łączy tabelę pracowników z tabelą pochodną (lekarzy).
 
+6. Realizacja w LINQ:
+```csharp
+var query = context.RecipeMedicaments
+    .Include(x => x.Medicament)
+    .Include(x => x.Recipe)
+        .ThenInclude(y => y.Visit)
+        .ThenInclude(z => z.Patient)
+    .Where(x => x.Recipe.Visit.Patient.BirthDate < DateTime.Now.AddYears(-30) && x.Recipe.IssueDate.Month <= 6 && x.Recipe.Visit.VisitDate.Month <= 6)
+    .GroupBy(x => new { x.Medicament.Type, x.Recipe.Visit.VisitDate.Year })
+    .Select(x => new
+        {
+            x.Key.Type,
+            x.Key.Year,
+            MedicamentTypeCount = x.Count()
+        })
+        .Take(5)
+        .OrderByDescending(x => x.MedicamentTypeCount).ToList();
+```
+
+Wygenerowane zapytanie:
+
+![image](https://user-images.githubusercontent.com/93934871/173789998-2e4cc056-6ef6-4474-9962-abcf64452276.png)
+
+
 #### Realizacja w NHibernate
 
 1. 
