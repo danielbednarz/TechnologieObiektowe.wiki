@@ -479,6 +479,35 @@ OFFSET 0 ROWS
 FETCH FIRST 1 ROWS ONLY
 ```
 
+5.
+Realizacja w LINQ:
+``` csharp
+var query = context.Visits
+    .Fetch(x => x.Doctor)
+        .ThenFetch(x => x.Department)
+    .GroupBy(x => new { x.VisitDate.Year, DepartmentName = x.Doctor.Department.Name, x.Doctor.Surname, x.Doctor.Specialization })
+    .Select(x => new
+    {
+        x.Key.Year,
+        x.Key.DepartmentName,
+        x.Key.Surname,
+        x.Key.Specialization,
+        VisitsPerDeparment = x.Count()
+    })
+    .OrderByDescending(x => x.VisitsPerDeparment).ToList();
+```
+
+Wygenerowane zapytanie:
+``` sql
+select datepart(year, visit0_.VisitDate) as col_0_0_, department2_.Name as col_1_0_, doctor1_1_.Surname as col_2_0_, doctor1_.Specialization as col_3_0_, (count(*)) as col_4_0_ 
+from Visits visit0_ 
+left outer join Doctors doctor1_ on visit0_.DoctorId=doctor1_.Id 
+left outer join Employees doctor1_1_ on doctor1_.Id=doctor1_1_.Id 
+left outer join Departments department2_ on doctor1_1_.DepartmentId=department2_.Id 
+group by datepart(year, visit0_.VisitDate) , department2_.Name , doctor1_1_.Surname , doctor1_.Specialization 
+order by (count(*)) desc
+```
+
 6.
 Realizacja w LINQ:
 ``` csharp
