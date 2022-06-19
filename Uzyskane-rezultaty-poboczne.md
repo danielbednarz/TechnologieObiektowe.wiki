@@ -52,7 +52,7 @@ user.Name = "Krzysztof";
 transaction.Commit();
 ```
 
-Taka operacja zmieni imię użytkownika na Krzysztof. Są jednak wady takiego podejścia - wraz ze wzrostem liczby śledzonych obiektów, jego wydajność zauważalnie spada.
+Taka operacja w sesji Session zmieni imię użytkownika na Krzysztof, natomiast w sesji StatelessSession nie wprowadzi żadnej zmiany. Są jednak wady takiego podejścia - wraz ze wzrostem liczby śledzonych obiektów, jego wydajność zauważalnie spada.
 
 * IStatelessSession - stosowana do przeprowadzania hurtowych operacji. Wymaga mniejszej ilości pamięci, ale nie śledzi wprowadzanych zmian. Nie wspiera także lazy loadingu. Wykorzystywana w sytuacjach, gdy konieczne jest wykonanie dużej ilości zapytań do bazy danych.
 
