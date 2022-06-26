@@ -91,3 +91,11 @@ Pomiar został stworzony dla poniższego zestawu danych:
 </table>
 
 ![image](https://user-images.githubusercontent.com/93934871/175818216-64b67c1e-092a-4500-9a7c-34ef574791ec.png)
+
+### Porównanie czasu wykonania zapytań SELECT w zależności od ORM i typu dziedziczenia.
+
+![image](https://user-images.githubusercontent.com/93934871/175818698-459ffaf9-6cca-43c1-a5a2-af240f3fd571.png)
+
+### Porównanie czasu wykonania zapytań UPDATE w zależności od ORM i typu dziedziczenia.
+
+![image](https://user-images.githubusercontent.com/93934871/175818857-7e89be10-d6d5-4a1c-a904-95da5b8b974d.png)
