@@ -41,7 +41,7 @@ Pomiar został stworzony dla poniższego zestawu danych:
 
 Powyższy wykres pozwala zauważyć, iż najszybszy czas wypełnienia danymi bazy danych umożliwia wykorzystanie Entity Framework wraz z typem dziedziczenia TPT. Wykorzystanie tego ORMa wraz z typem dziedziczenia TPH daje minimalnie gorsze wyniki (w granicach błędu pomiarowego). NHibernate wypada zauważalnie gorzej w porównaniu do Entity Framework, warto jednak zaznaczyć, iż porównując typy dziedziczenia, zdecydowanie lepiej wypada tu TPH.
 
-### Porównanie czasu wykonania zapytań SELECT w zależności od ORM i typu dziedziczenia.
+##### Porównanie czasu wykonania zapytań SELECT w zależności od ORM i typu dziedziczenia.
 
 ![image](https://user-images.githubusercontent.com/93934871/173781352-0fda5f2d-1532-4e05-b15b-a457f976742c.png)
 
