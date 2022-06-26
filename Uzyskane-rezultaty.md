@@ -90,7 +90,7 @@ Pomiar został stworzony dla poniższego zestawu danych:
   </tr>
 </table>
 
-![image](https://user-images.githubusercontent.com/93934871/175818216-64b67c1e-092a-4500-9a7c-34ef574791ec.png)
+![image](https://user-images.githubusercontent.com/93934871/175821213-a31192b1-d845-4c93-8d9d-fea5371e197e.png)
 
 ##### Porównanie czasu wykonania zapytań SELECT w zależności od ORM i typu dziedziczenia.
 
