@@ -7,3 +7,9 @@ Przy tworzeniu zapytań poprzez LINQ (Language Integrated Query), gdy dodamy nad
 
 Przeprowadzone testy również pozwalają wysnuć pewne wnioski. 
 W testach wydajnościowych Entity Framework w znacznej większości osiągał niższe pomiary czasowe w porównaniu do NHibernate. Różnicę tą można w pewien sposób zredukować poprzez umiejętną optymalizację, co oczywiście wiąże się z koniecznością posiadania odpowiedniej wiedzy oraz wymaga dodatkowego nakładu pracy w postaci implementacji lub przebudowy części kodu. Wpływ na wyniki testów ma również zastosowany typ dziedziczenia. Można przyjąć, iż Table-per-Hierarchy spisuje się lepiej, niż Table-per-Type. Warto również zaznaczyć, że trzeci typ dziedziczenia Table-per-Concrete nie jest obsługiwany w Entity Framework.
+
+Zaletą działającą na korzyść Entity Framework jest poziom wsparcia. Dokumentacja jest rozwinięta w znacznie lepszym stopniu, jest także na bieżąco aktualizowana oraz posiada artykuły dostępne w języku polskim, co - szczególnie w początkowych krokach nauki - może okazać się przydatne. W NHibernate dokumentacja jest przestarzała i często posiada przykłady, które nie uwzględniają wszystkich oczekiwanych przypadków. Narzędzie od firmy Microsoft jest również dynamicznie rozwijane i na ten moment posiada na rynku pozycję praktycznie monopolistyczną, co odbija swoje piętno na poziomie wsparcia społeczności. Do porównania wykorzystano najpopularniejsze forum programistyczne - stackoverflow. 
+Jak przedstawiono na poniższej grafice porównawczej, tematy powiązane z Entity Framework są znacznie częściej poruszane, niż te z NHibernate, wskutek czego, tematy założone przez innych, mogą okazać się nauką dla każdego użytkownika narzędzia.
+
+![image](https://user-images.githubusercontent.com/76397419/175825642-8a68db89-f8fb-4eac-84a9-64c8a81aba72.png)
+
