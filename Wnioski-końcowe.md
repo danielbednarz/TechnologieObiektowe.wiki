@@ -1,0 +1,1 @@
+Entity Framework jest prostszy w użyciu - podstawowa konfiguracja EF jest znacznie prostsza i szybsza niż w NHibernate. Nie wymaga specjalistycznej wiedzy.
