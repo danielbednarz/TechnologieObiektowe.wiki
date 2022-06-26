@@ -49,7 +49,7 @@ Pomimo w zasadzie pokrywających się prawie wszystkich pomiarów, warto zwróci
 
 ##### Porównanie czasu wykonania zapytań UPDATE w zależności od ORM i typu dziedziczenia.
 
-![image](https://user-images.githubusercontent.com/93934871/173785429-a23c04c0-21b8-4031-8908-60e87e7dbefe.png)
+![image](https://user-images.githubusercontent.com/93934871/175822009-065a5c14-abe7-47e2-a7db-e95bf0621a42.png)
 
 UPDATE 1. wypadł bardzo podobnie we wszystkich pomiarach. W UPDATE 2. można dostrzec wyraźnie wolniejsze działanie w NHibernate, gdzie średni czas wykonania w zależności od typu dziedziczenia waha się między 4 a 7 sekund.
 
