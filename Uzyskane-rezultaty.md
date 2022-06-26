@@ -47,7 +47,7 @@ Powyższy wykres pozwala zauważyć, iż najszybszy czas wypełnienia danymi baz
 
 Pomimo w zasadzie pokrywających się prawie wszystkich pomiarów, warto zwrócić uwagę na pomiar czasowy SELECT numer 5 dla Entity Framework TPT. Ewidentnie widać tutaj, iż dla tego typu dziedziczenia, narzędzie nie radzi sobie z powyższym zapytaniem, wykonując się w średnio 30 sekund, gdzie pozostałe pomiary nie przekraczają 4 sekund.
 
-### Porównanie czasu wykonania zapytań UPDATE w zależności od ORM i typu dziedziczenia.
+##### Porównanie czasu wykonania zapytań UPDATE w zależności od ORM i typu dziedziczenia.
 
 ![image](https://user-images.githubusercontent.com/93934871/173785429-a23c04c0-21b8-4031-8908-60e87e7dbefe.png)
 
@@ -92,10 +92,10 @@ Pomiar został stworzony dla poniższego zestawu danych:
 
 ![image](https://user-images.githubusercontent.com/93934871/175818216-64b67c1e-092a-4500-9a7c-34ef574791ec.png)
 
-### Porównanie czasu wykonania zapytań SELECT w zależności od ORM i typu dziedziczenia.
+##### Porównanie czasu wykonania zapytań SELECT w zależności od ORM i typu dziedziczenia.
 
 ![image](https://user-images.githubusercontent.com/93934871/175818698-459ffaf9-6cca-43c1-a5a2-af240f3fd571.png)
 
-### Porównanie czasu wykonania zapytań UPDATE w zależności od ORM i typu dziedziczenia.
+##### Porównanie czasu wykonania zapytań UPDATE w zależności od ORM i typu dziedziczenia.
 
 ![image](https://user-images.githubusercontent.com/93934871/175818857-7e89be10-d6d5-4a1c-a904-95da5b8b974d.png)
