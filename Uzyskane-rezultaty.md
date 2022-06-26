@@ -62,7 +62,7 @@ Pomiar został stworzony dla poniższego zestawu danych:
   </tr>
   <tr>
     <td>Leki</td>
-    <td>50000</td>
+    <td>50 000</td>
   </tr>
   <tr>
     <td>Wizyty</td>
