@@ -37,7 +37,7 @@ Pomiar został stworzony dla poniższego zestawu danych:
   </tr>
 </table>
 
-![image](https://user-images.githubusercontent.com/93934871/173684616-7220028d-42f5-4338-8508-e3d7e24ecb8d.png)
+![image](https://user-images.githubusercontent.com/93934871/175818234-c4fc3eec-360a-4c46-9ef4-491c52704f7b.png)
 
 Powyższy wykres pozwala zauważyć, iż najszybszy czas wypełnienia danymi bazy danych umożliwia wykorzystanie Entity Framework wraz z typem dziedziczenia TPT. Wykorzystanie tego ORMa wraz z typem dziedziczenia TPH daje minimalnie gorsze wyniki (w granicach błędu pomiarowego). NHibernate wypada zauważalnie gorzej w porównaniu do Entity Framework, warto jednak zaznaczyć, iż porównując typy dziedziczenia, zdecydowanie lepiej wypada tu TPH.
 
@@ -52,3 +52,42 @@ Pomimo w zasadzie pokrywających się prawie wszystkich pomiarów, warto zwróci
 ![image](https://user-images.githubusercontent.com/93934871/173785429-a23c04c0-21b8-4031-8908-60e87e7dbefe.png)
 
 UPDATE 1. wypadł bardzo podobnie we wszystkich pomiarach. W UPDATE 2. można dostrzec wyraźnie wolniejsze działanie w NHibernate, gdzie średni czas wykonania w zależności od typu dziedziczenia waha się między 4 a 7 sekund.
+
+#### Zestaw danych numer 2.
+Pomiar został stworzony dla poniższego zestawu danych:
+<table>
+  <tr>
+    <th>Tabela</th>
+    <th>Liczba rekordów</th>
+  </tr>
+  <tr>
+    <td>Leki</td>
+    <td>50000</td>
+  </tr>
+  <tr>
+    <td>Wizyty</td>
+    <td>700 000</td>
+  </tr>
+  <tr>
+    <td>Recepty</td>
+    <td>1 000 000</td>
+  </tr>
+  <tr>
+    <td>Lekarze</td>
+    <td>15 000</td>
+  </tr>
+  <tr>
+    <td>Pacjenci</td>
+    <td>100 000</td>
+  </tr>
+  <tr>
+    <td>Pielęgniarki</td>
+    <td>20 000</td>
+  </tr>
+  <tr>
+    <td>Pracownicy techniczni</td>
+    <td>10 000</td>
+  </tr>
+</table>
+
+![image](https://user-images.githubusercontent.com/93934871/175818216-64b67c1e-092a-4500-9a7c-34ef574791ec.png)
